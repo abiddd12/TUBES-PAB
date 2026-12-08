@@ -82,7 +82,7 @@ class ManageMenuFragment : Fragment() {
                 s.stateMessage.text = state.message
             }
             is Resource.Success -> {
-                adapter.submitList(state.data)
+                adapter.submitList(state.data) { _binding?.productList?.scheduleLayoutAnimation() }
                 s.root.visibility = if (state.data.isEmpty()) View.VISIBLE else View.GONE
                 s.stateMessage.text = "Belum ada menu. Ketuk \"Tambah menu\" untuk membuat."
             }

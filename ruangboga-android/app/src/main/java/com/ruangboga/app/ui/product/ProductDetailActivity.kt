@@ -20,6 +20,7 @@ import com.ruangboga.app.databinding.ActivityProductDetailBinding
 import com.ruangboga.app.util.Resource
 import com.ruangboga.app.util.applySystemBarsPadding
 import com.ruangboga.app.util.toRupiah
+import com.ruangboga.app.util.bounce
 import com.ruangboga.app.util.toast
 import kotlinx.coroutines.launch
 
@@ -79,8 +80,11 @@ class ProductDetailActivity : AppCompatActivity() {
         binding.stepper.plus.setOnClickListener { viewModel.changeQty(1) }
         binding.addButton.setOnClickListener {
             if (viewModel.addToCart()) {
-                toast("Masuk keranjang")
-                finish()
+                // Tombol berubah jadi "Masuk keranjang" sambil memantul, lalu layar ditutup
+                binding.addButton.isClickable = false
+                binding.addButton.text = "✓ Masuk keranjang"
+                binding.addButton.bounce()
+                binding.addButton.postDelayed({ if (!isFinishing) finish() }, 650)
             }
         }
 

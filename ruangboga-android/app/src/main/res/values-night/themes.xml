@@ -20,6 +20,15 @@
         <item name="android:windowBackground">@color/cream</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowAnimationStyle">@style/RB.ScreenTransition</item>
+    </style>
+
+    <!-- Animasi pindah layar untuk semua Activity -->
+    <style name="RB.ScreenTransition" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_pop_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_pop_exit</item>
     </style>
 
     <style name="Theme.RuangBoga" parent="Base.Theme.RuangBoga" />
@@ -36,6 +45,7 @@
         <item name="backgroundTint">@color/ink</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
 
     <style name="RB.Input" parent="Widget.Material3.TextInputLayout.OutlinedBox">

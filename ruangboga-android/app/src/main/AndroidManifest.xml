@@ -30,6 +30,7 @@
         <activity android:name=".ui.product.ProductDetailActivity" />
         <activity android:name=".ui.checkout.CheckoutActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.order.OrderDetailActivity" />
+        <activity android:name=".ui.order.OrderSuccessActivity" />
         <activity
             android:name=".ui.admin.ProductFormActivity"
             android:screenOrientation="portrait"

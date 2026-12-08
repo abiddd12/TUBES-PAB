@@ -100,7 +100,7 @@ class OrdersFragment : Fragment() {
                 s.retryButton.visibility = View.VISIBLE
             }
             is Resource.Success -> {
-                adapter.submitList(state.data)
+                adapter.submitList(state.data) { _binding?.orderList?.scheduleLayoutAnimation() }
                 s.root.visibility = if (state.data.isEmpty()) View.VISIBLE else View.GONE
                 s.progress.visibility = View.GONE
                 s.stateMessage.text = "Belum ada pesanan."

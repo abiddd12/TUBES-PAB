@@ -50,7 +50,10 @@ class MainActivity : AppCompatActivity() {
     /** Dipanggil saat MainActivity dibuka lagi dari layar lain (misalnya "Selesaikan pemesanan"). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_OPEN_MENU, false)) binding.bottomNav.selectedItemId = R.id.nav_menu
+        when (intent.getIntExtra(EXTRA_TAB, -1)) {
+            TAB_MENU -> binding.bottomNav.selectedItemId = R.id.nav_menu
+            TAB_ORDERS -> binding.bottomNav.selectedItemId = R.id.nav_orders
+        }
     }
 
     private fun show(fragment: Fragment) {
@@ -60,13 +63,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val EXTRA_OPEN_MENU = "open_menu"
+        private const val EXTRA_TAB = "tab"
+        const val TAB_MENU = 0
+        const val TAB_ORDERS = 2
 
-        /** Kembali ke halaman Menu dan menutup layar-layar di atasnya (checkout, detail pesanan). */
-        fun openMenu(context: Context) {
+        /** Kembali ke halaman utama di tab tertentu dan menutup layar-layar di atasnya. */
+        fun open(context: Context, tab: Int = TAB_MENU) {
             context.startActivity(
                 Intent(context, MainActivity::class.java)
-                    .putExtra(EXTRA_OPEN_MENU, true)
+                    .putExtra(EXTRA_TAB, tab)
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             )
         }

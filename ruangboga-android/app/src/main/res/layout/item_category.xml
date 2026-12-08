@@ -7,6 +7,7 @@
     app:cardBackgroundColor="@color/paper"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
+    android:stateListAnimator="@animator/press_scale"
     app:strokeColor="@color/line">
 
     <LinearLayout

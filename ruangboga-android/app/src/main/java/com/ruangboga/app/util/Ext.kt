@@ -38,3 +38,15 @@ fun View.applySystemBarsPadding(top: Boolean = true, bottom: Boolean = true) {
         insets
     }
 }
+
+/** Efek "memantul" singkat, misalnya saat menu berhasil masuk keranjang. */
+fun View.bounce() {
+    animate().cancel()
+    scaleX = 0.9f
+    scaleY = 0.9f
+    animate()
+        .scaleX(1f).scaleY(1f)
+        .setDuration(380)
+        .setInterpolator(android.view.animation.OvershootInterpolator(3f))
+        .start()
+}

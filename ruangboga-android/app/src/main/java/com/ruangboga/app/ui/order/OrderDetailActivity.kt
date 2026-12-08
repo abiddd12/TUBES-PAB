@@ -27,7 +27,6 @@ import com.ruangboga.app.R
 import com.ruangboga.app.RuangBogaApp
 import com.ruangboga.app.data.model.Order
 import com.ruangboga.app.databinding.ActivityOrderDetailBinding
-import com.ruangboga.app.ui.main.MainActivity
 import com.ruangboga.app.util.Contacts
 import com.ruangboga.app.util.OrderStatus
 import com.ruangboga.app.util.Resource
@@ -285,8 +284,8 @@ class OrderDetailActivity : AppCompatActivity() {
 
     /** Menutup alur pemesanan dan kembali ke halaman Menu. */
     private fun finishOrder() {
-        toast("Terima kasih! Pesananmu akan segera diproses.")
-        MainActivity.openMenu(this)
+        val code = (viewModel.order.value as? Resource.Success)?.data?.code
+        OrderSuccessActivity.start(this, code)
         finish()
     }
 

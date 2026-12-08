@@ -9,6 +9,7 @@
     app:cardBackgroundColor="@color/paper"
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
+    android:stateListAnimator="@animator/press_scale"
     app:strokeColor="@color/line">
 
     <androidx.constraintlayout.widget.ConstraintLayout

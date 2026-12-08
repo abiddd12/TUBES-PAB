@@ -80,7 +80,7 @@ class MenuFragment : Fragment() {
                 s.retryButton.visibility = View.VISIBLE
             }
             is Resource.Success -> {
-                adapter.submitList(state.data)
+                adapter.submitList(state.data) { _binding?.productList?.scheduleLayoutAnimation() }
                 val empty = state.data.isEmpty()
                 s.root.visibility = if (empty) View.VISIBLE else View.GONE
                 s.progress.visibility = View.GONE

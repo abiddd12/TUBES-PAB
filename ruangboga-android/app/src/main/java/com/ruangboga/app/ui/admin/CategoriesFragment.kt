@@ -130,7 +130,7 @@ class CategoriesFragment : Fragment() {
             Resource.Loading -> s.stateMessage.text = "Memuat kategori..."
             is Resource.Error -> s.stateMessage.text = state.message
             is Resource.Success -> {
-                adapter.submitList(state.data)
+                adapter.submitList(state.data) { _binding?.categoryList?.scheduleLayoutAnimation() }
                 s.root.visibility = if (state.data.isEmpty()) View.VISIBLE else View.GONE
                 s.stateMessage.text = "Belum ada kategori. Ketuk \"Tambah kategori\"."
             }

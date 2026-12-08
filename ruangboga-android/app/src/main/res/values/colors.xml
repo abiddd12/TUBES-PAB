@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Warna mengikuti website Ruang Boga -->
+<resources>
+    <color name="cream">#F5EFE1</color>
+    <color name="paper">#FBF8F1</color>
+    <color name="ink">#1D1A16</color>
+    <color name="ink_soft">#5A534A</color>
+    <color name="coral">#E2643F</color>
+    <color name="coral_deep">#A23D21</color>
+    <color name="line">#D9CFBC</color>
+    <color name="ok_bg">#DCEFD9</color>
+    <color name="ok_ink">#2E6B33</color>
+    <color name="wait_bg">#F6E3B4</color>
+    <color name="wait_ink">#6B4A0B</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

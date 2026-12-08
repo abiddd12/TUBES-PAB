@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Ruang Boga</string>
+    <string name="tagline">Soft cookies, fudgy brownies, sandwich &amp; salad.</string>
+    <string name="retry">Coba lagi</string>
+    <string name="nav_menu">Menu</string>
+    <string name="nav_cart">Keranjang</string>
+    <string name="nav_orders">Pesanan</string>
+    <string name="nav_profile">Profil</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_categories">Kategori</string>
+</resources>

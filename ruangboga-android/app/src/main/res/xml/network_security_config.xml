@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API berjalan di laptop memakai http (bukan https), jadi koneksi tanpa enkripsi diizinkan.
+     Hanya untuk pengembangan / server lokal tugas. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

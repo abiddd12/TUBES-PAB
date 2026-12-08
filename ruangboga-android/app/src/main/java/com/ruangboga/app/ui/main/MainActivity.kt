@@ -1,5 +1,7 @@
 package com.ruangboga.app.ui.main
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -45,9 +47,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Dipanggil saat MainActivity dibuka lagi dari layar lain (misalnya "Selesaikan pemesanan"). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_OPEN_MENU, false)) binding.bottomNav.selectedItemId = R.id.nav_menu
+    }
+
     private fun show(fragment: Fragment) {
         supportFragmentManager.beginTransaction()
             .replace(binding.fragmentContainer.id, fragment)
             .commit()
+    }
+
+    companion object {
+        private const val EXTRA_OPEN_MENU = "open_menu"
+
+        /** Kembali ke halaman Menu dan menutup layar-layar di atasnya (checkout, detail pesanan). */
+        fun openMenu(context: Context) {
+            context.startActivity(
+                Intent(context, MainActivity::class.java)
+                    .putExtra(EXTRA_OPEN_MENU, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
+        }
     }
 }

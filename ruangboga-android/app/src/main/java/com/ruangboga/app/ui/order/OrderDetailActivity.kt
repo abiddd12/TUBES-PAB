@@ -27,6 +27,7 @@ import com.ruangboga.app.R
 import com.ruangboga.app.RuangBogaApp
 import com.ruangboga.app.data.model.Order
 import com.ruangboga.app.databinding.ActivityOrderDetailBinding
+import com.ruangboga.app.ui.main.MainActivity
 import com.ruangboga.app.util.Contacts
 import com.ruangboga.app.util.OrderStatus
 import com.ruangboga.app.util.Resource
@@ -52,6 +53,10 @@ class OrderDetailViewModel : ViewModel() {
     private val _busy = MutableLiveData(false)
     val busy: LiveData<Boolean> = _busy
 
+    /** true sesaat setelah bukti bayar berhasil diunggah -> tampilkan dialog "Selesaikan pemesanan". */
+    private val _proofUploaded = MutableLiveData(false)
+    val proofUploaded: LiveData<Boolean> = _proofUploaded
+
     private val _deleted = MutableLiveData(false)
     val deleted: LiveData<Boolean> = _deleted
 
@@ -66,13 +71,14 @@ class OrderDetailViewModel : ViewModel() {
         }
     }
 
-    private fun runAction(action: suspend () -> Resource<Order>, success: String) {
+    private fun runAction(action: suspend () -> Resource<Order>, success: String, onSuccess: () -> Unit = {}) {
         _busy.value = true
         viewModelScope.launch {
             when (val result = action()) {
                 is Resource.Success -> {
                     _order.value = result
                     _message.value = success
+                    onSuccess()
                 }
                 is Resource.Error -> _message.value =
                     result.fieldErrors.values.firstOrNull() ?: result.message
@@ -86,7 +92,11 @@ class OrderDetailViewModel : ViewModel() {
         // Memperkecil foto dilakukan di thread latar supaya layar tidak macet
         val jpeg = withContext(Dispatchers.IO) { compressImage(context.applicationContext, uri) }
         repository.uploadProof(orderId, jpeg)
-    }, "Bukti bayar terkirim")
+    }, "Bukti bayar terkirim") { _proofUploaded.value = true }
+
+    fun proofDialogShown() {
+        _proofUploaded.value = false
+    }
 
     fun cancel() = runAction({ repository.cancel(orderId) }, "Pesanan dibatalkan")
 
@@ -146,6 +156,7 @@ class OrderDetailActivity : AppCompatActivity() {
                 .setPositiveButton("Batalkan") { _, _ -> viewModel.cancel() }
                 .show()
         }
+        binding.finishButton.setOnClickListener { finishOrder() }
         setupAdmin()
 
         viewModel.order.observe(this) { render(it) }
@@ -159,6 +170,17 @@ class OrderDetailActivity : AppCompatActivity() {
             if (msg != null) {
                 toast(msg)
                 viewModel.messageShown()
+            }
+        }
+        viewModel.proofUploaded.observe(this) { uploaded ->
+            if (uploaded) {
+                viewModel.proofDialogShown()
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Bukti bayar terkirim")
+                    .setMessage("Admin akan mengecek pembayaranmu dan memproses pesanan. Status pesanan bisa dilihat di tab Pesanan.")
+                    .setNegativeButton("Tetap di sini", null)
+                    .setPositiveButton("Selesaikan pemesanan") { _, _ -> finishOrder() }
+                    .show()
             }
         }
         viewModel.deleted.observe(this) { if (it) { toast("Pesanan dihapus"); finish() } }
@@ -256,6 +278,16 @@ class OrderDetailActivity : AppCompatActivity() {
             }
         }
         binding.cancelButton.visibility = if (!isAdmin && o.status == "baru") View.VISIBLE else View.GONE
+        // "Selesaikan pemesanan": QRIS setelah bukti diunggah, atau langsung untuk bayar tunai
+        val paid = o.paymentMethod != "qris" || o.paymentProofs.orEmpty().isNotEmpty()
+        binding.finishButton.visibility = if (!isAdmin && o.status != "dibatalkan" && paid) View.VISIBLE else View.GONE
+    }
+
+    /** Menutup alur pemesanan dan kembali ke halaman Menu. */
+    private fun finishOrder() {
+        toast("Terima kasih! Pesananmu akan segera diproses.")
+        MainActivity.openMenu(this)
+        finish()
     }
 
     /** Satu baris "nama menu ...... harga". */

@@ -162,6 +162,29 @@ check("pemilik hapus ulasan", requests.delete(f"{BASE}/api/reviews/{r['data']['i
 check("admin hapus ulasan", requests.delete(f"{BASE}/api/reviews/{review_id}", headers=auth(admin)), 200)
 check("hapus ulasan tidak ada", requests.delete(f"{BASE}/api/reviews/{review_id}", headers=auth(admin)), 404)
 
+# ---- Laporan penjualan (pesanan pertama sudah selesai -> terhitung penjualan)
+today = time.strftime("%Y-%m-%d")
+check("laporan default bulan ini", requests.get(f"{BASE}/api/admin/report", headers=auth(admin)), 200)
+r = check("laporan hari ini", requests.get(f"{BASE}/api/admin/report", headers=auth(admin),
+                                           params={"from": today, "to": today}), 200)
+check("laporan berisi pesanan selesai", requests.get(f"{BASE}/api/admin/report", headers=auth(admin),
+                                                     params={"from": today, "to": today}), 200,
+      r["data"]["orders"] >= 1 and r["data"]["revenue"] >= order["subtotal"]
+      and len(r["data"]["daily"]) == 1 and len(r["data"]["top_products"]) > 0)
+check("laporan oleh pelanggan", requests.get(f"{BASE}/api/admin/report", headers=auth(other)), 403)
+check("laporan format tanggal salah", requests.get(f"{BASE}/api/admin/report", headers=auth(admin),
+                                                   params={"from": "10-12-2026"}), 422)
+check("laporan tanggal terbalik", requests.get(f"{BASE}/api/admin/report", headers=auth(admin),
+                                               params={"from": "2026-12-10", "to": "2026-12-01"}), 422)
+check("laporan lebih dari 366 hari", requests.get(f"{BASE}/api/admin/report", headers=auth(admin),
+                                                  params={"from": "2024-01-01", "to": "2026-01-01"}), 422)
+r = check("ekspor CSV", requests.get(f"{BASE}/api/admin/report/export", headers=auth(admin),
+                                     params={"from": today, "to": today}), 200)
+check("isi CSV", requests.get(f"{BASE}/api/admin/report/export", headers=auth(admin),
+                              params={"from": today, "to": today}), 200,
+      r["data"]["rows"] >= 1 and r["data"]["csv"].startswith("﻿Kode;Tanggal")
+      and order["code"] in r["data"]["csv"])
+
 # ---- Logout
 check("logout", requests.post(f"{BASE}/api/auth/logout", headers=auth(cust)), 200)
 check("token setelah logout", requests.get(f"{BASE}/api/auth/me", headers=auth(cust)), 401)

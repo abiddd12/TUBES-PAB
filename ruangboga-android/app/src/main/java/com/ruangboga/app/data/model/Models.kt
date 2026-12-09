@@ -128,6 +128,26 @@ data class Summary(
     @SerializedName("top_products") val topProducts: List<TopProduct>,
 )
 
+// ---------- Laporan penjualan (admin) ----------
+
+data class DailySales(val date: String, val orders: Int, val revenue: Int)
+
+data class ProductSales(val name: String, val qty: Int, val revenue: Int)
+
+data class SalesReport(
+    val from: String,
+    val to: String,
+    val orders: Int,
+    val revenue: Int,
+    @SerializedName("average_order") val averageOrder: Int,
+    val daily: List<DailySales>,
+    @SerializedName("top_products") val topProducts: List<ProductSales>,
+    @SerializedName("by_payment") val byPayment: Map<String, Stat>,
+)
+
+/** Isi file CSV dikirim server di dalam JSON; aplikasi yang menyimpannya menjadi file. */
+data class ReportExport(val filename: String, val rows: Int, val csv: String)
+
 // ---------- Isi request (body) ----------
 
 data class LoginRequest(val email: String, val password: String)

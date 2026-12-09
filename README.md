@@ -7,7 +7,7 @@ Website pelanggan yang sudah berjalan: https://ruangboga.vercel.app (tidak diuba
 
 | Folder | Isi |
 |---|---|
-| `ruangboga-api/` | REST API (Python Flask + MySQL), token auth, 25 endpoint, koleksi Postman di `docs/` |
+| `ruangboga-api/` | REST API (Python Flask + MySQL), token auth, 27 endpoint, koleksi Postman di `docs/` |
 | `ruangboga-android/` | Aplikasi Android (Kotlin, MVVM, Retrofit, ViewBinding) |
 
 ## Fitur aplikasi
@@ -15,10 +15,11 @@ Website pelanggan yang sudah berjalan: https://ruangboga.vercel.app (tidak diuba
 **Pelanggan:** daftar & login, lihat menu (cari + filter kategori), detail menu & varian,
 keranjang dengan promo *beli 5 Soft Cookies gratis 1*, checkout (ambil sendiri / diantar, QRIS / tunai),
 riwayat pesanan, unggah bukti bayar QRIS, batalkan pesanan, hubungi admin lewat WhatsApp,
-rating & ulasan menu setelah pesanan selesai.
+rating & ulasan menu setelah pesanan selesai, notifikasi saat status pesanan berubah.
 
 **Admin:** dashboard ringkasan penjualan, kelola pesanan (ubah status, hapus),
-kelola menu (tambah/ubah/hapus + unggah foto + varian harga + stok habis), kelola kategori.
+kelola menu (tambah/ubah/hapus + unggah foto + varian harga + stok habis), kelola kategori,
+laporan penjualan per periode + ekspor CSV, notifikasi pesanan baru.
 
 ## Menjalankan
 

@@ -8,9 +8,11 @@ import com.ruangboga.app.data.model.LoginRequest
 import com.ruangboga.app.data.model.Order
 import com.ruangboga.app.data.model.Product
 import com.ruangboga.app.data.model.RegisterRequest
+import com.ruangboga.app.data.model.ReportExport
 import com.ruangboga.app.data.model.Review
 import com.ruangboga.app.data.model.ReviewList
 import com.ruangboga.app.data.model.ReviewRequest
+import com.ruangboga.app.data.model.SalesReport
 import com.ruangboga.app.data.model.StatusRequest
 import com.ruangboga.app.data.model.Summary
 import com.ruangboga.app.data.model.User
@@ -128,4 +130,11 @@ interface ApiService {
     // ---------- Admin ----------
     @GET("api/admin/summary")
     suspend fun summary(): Response<ApiResponse<Summary>>
+
+    /** from / to berformat yyyy-MM-dd. */
+    @GET("api/admin/report")
+    suspend fun report(@Query("from") from: String, @Query("to") to: String): Response<ApiResponse<SalesReport>>
+
+    @GET("api/admin/report/export")
+    suspend fun reportExport(@Query("from") from: String, @Query("to") to: String): Response<ApiResponse<ReportExport>>
 }

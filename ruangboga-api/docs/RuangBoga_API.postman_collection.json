@@ -906,6 +906,85 @@
               ]
             }
           }
+        },
+        {
+          "name": "Laporan penjualan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Khusus admin. Total pesanan & pendapatan, per hari, menu terlaris, per metode bayar. Hanya status dibayar/diproses/selesai. Tanpa parameter: awal bulan ini s.d. hari ini.",
+            "url": {
+              "raw": "{{base_url}}/api/admin/report?from=2026-12-01&to=2026-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "report"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ekspor laporan (CSV)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Khusus admin. Isi file CSV (pemisah ;) di field data.csv beserta nama file.",
+            "url": {
+              "raw": "{{base_url}}/api/admin/report/export?from=2026-12-01&to=2026-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "report",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
         }
       ]
     },

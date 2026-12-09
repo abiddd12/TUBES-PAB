@@ -64,7 +64,7 @@ Endpoint bertanda Token/Admin wajib mengirim header `Authorization: Bearer <toke
 | 409 | Konflik, misalnya kategori masih berisi menu |
 | 422 | Data yang dikirim tidak valid |
 
-## Daftar endpoint (25)
+## Daftar endpoint (27)
 
 | No | Method | Endpoint | Akses | Keterangan |
 |---|---|---|---|---|
@@ -93,8 +93,13 @@ Endpoint bertanda Token/Admin wajib mengirim header `Authorization: Bearer <toke
 | 23 | GET | `/api/products/{id}/reviews` | Umum | Rata-rata rating dan daftar ulasan menu |
 | 24 | POST | `/api/orders/{id}/reviews` | Token | Beri rating 1–5 + ulasan (pesanan sendiri, status selesai) |
 | 25 | DELETE | `/api/reviews/{id}` | Token | Hapus ulasan (penulisnya atau admin) |
+| 26 | GET | `/api/admin/report?from=&to=` | Admin | Laporan penjualan per periode (YYYY-MM-DD, maks. 366 hari) |
+| 27 | GET | `/api/admin/report/export?from=&to=` | Admin | Isi CSV laporan (dalam JSON) untuk disimpan aplikasi |
 
 Status pesanan: `baru` → `dibayar` → `diproses` → `selesai`, atau `dibatalkan`.
+
+Laporan penjualan hanya menghitung pesanan berstatus `dibayar`, `diproses`, dan `selesai`.
+File CSV memakai pemisah titik koma (`;`) supaya langsung terbaca di Excel berbahasa Indonesia.
 
 ## Dokumentasi Postman
 
@@ -111,7 +116,7 @@ pip install requests
 python tests/test_api.py
 ```
 
-Skrip ini mencoba semua endpoint (61 skenario, termasuk kasus gagal seperti token salah dan data tidak valid).
+Skrip ini mencoba semua endpoint (70 skenario, termasuk kasus gagal seperti token salah dan data tidak valid).
 Catatan: skrip menambah data uji ke database; import ulang `ruangboga_api.sql` untuk mengosongkannya.
 
 ## Struktur folder
@@ -128,7 +133,7 @@ ruangboga-api/
 │   ├── products.py        # CRUD menu + pencarian
 │   ├── orders.py          # pesanan, status, bukti bayar
 │   ├── reviews.py         # rating dan ulasan menu
-│   └── admin.py           # ringkasan dashboard
+│   └── admin.py           # ringkasan dashboard, laporan penjualan, ekspor CSV
 ├── database/ruangboga_api.sql
 ├── docs/RuangBoga_API.postman_collection.json
 ├── tests/test_api.py

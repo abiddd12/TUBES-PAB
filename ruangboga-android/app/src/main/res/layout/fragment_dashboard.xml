@@ -27,6 +27,14 @@
                 android:layout_height="wrap_content"
                 android:text="Dashboard admin" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/report_button"
+                style="@style/RB.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Laporan penjualan &amp; ekspor CSV" />
+
             <include
                 android:id="@+id/state"
                 layout="@layout/view_state"

@@ -4,6 +4,8 @@ import com.google.gson.Gson
 import com.ruangboga.app.data.model.Category
 import com.ruangboga.app.data.model.CategoryRequest
 import com.ruangboga.app.data.model.Product
+import com.ruangboga.app.data.model.ReportExport
+import com.ruangboga.app.data.model.SalesReport
 import com.ruangboga.app.data.model.Summary
 import com.ruangboga.app.data.remote.ApiClient.safeCall
 import com.ruangboga.app.data.remote.ApiService
@@ -25,10 +27,18 @@ data class ProductForm(
 
 data class VariantInput(val label: String, val price: Int)
 
-/** Data khusus admin: ringkasan, kelola kategori, dan kelola menu. */
+/** Data khusus admin: ringkasan, laporan penjualan, kelola kategori, dan kelola menu. */
 class AdminRepository(private val api: ApiService) {
 
     suspend fun summary(): Resource<Summary> = safeCall { api.summary() }.requireData()
+
+    // ---------- Laporan penjualan ----------
+
+    suspend fun report(from: String, to: String): Resource<SalesReport> =
+        safeCall { api.report(from, to) }.requireData()
+
+    suspend fun exportReport(from: String, to: String): Resource<ReportExport> =
+        safeCall { api.reportExport(from, to) }.requireData()
 
     // ---------- Kategori ----------
 

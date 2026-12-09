@@ -19,11 +19,52 @@ data class CartItem(
     val qty: Int,
 )
 
-/** Aturan promo, sama dengan web service: setiap 5 Soft Cookies gratis 1 Soft Cookies Rp17.000. */
+/**
+ * Aturan promo, sama dengan web service: setiap 5 Soft Cookies gratis 1 Soft Cookies Rp17.000.
+ * Semua fungsi di sini murni (tidak memakai Android), jadi bisa diuji dengan unit test biasa.
+ */
 object Promo {
     const val CATEGORY_ID = 1
     const val EVERY = 5
     const val FREE_PRICE = 17000
+
+    /** Jumlah Soft Cookies berbayar di keranjang. */
+    fun promoQty(items: List<CartItem>): Int =
+        items.filter { it.categoryId == CATEGORY_ID }.sumOf { it.qty }
+
+    /** Jatah gratis yang didapat: 1 untuk setiap [EVERY] Soft Cookies. */
+    fun earnedFree(items: List<CartItem>): Int = promoQty(items) / EVERY
+
+    /** Jumlah gratisan yang sudah dipilih. */
+    fun usedFree(free: List<CartItem>): Int = free.sumOf { it.qty }
+
+    /** Sisa jatah gratis yang belum dipilih (tidak pernah negatif). */
+    fun remainingFree(items: List<CartItem>, free: List<CartItem>): Int =
+        (earnedFree(items) - usedFree(free)).coerceAtLeast(0)
+
+    /**
+     * Boleh lanjut ke checkout? Keranjang harus berisi, dan kalau masih ada jatah gratis
+     * sementara pilihan gratisnya tersedia, pelanggan wajib memilih dulu (perbaikan BUG-01).
+     * Kalau tidak ada Soft Cookies Rp17.000 yang tersedia, checkout tetap boleh supaya
+     * pelanggan tidak terkunci.
+     */
+    fun canCheckout(items: List<CartItem>, free: List<CartItem>, hasFreeChoices: Boolean): Boolean =
+        items.isNotEmpty() && (remainingFree(items, free) == 0 || !hasFreeChoices)
+
+    /** Memangkas gratisan yang melebihi [earned], mulai dari yang terakhir dipilih. */
+    fun trimFree(free: List<CartItem>, earned: Int): List<CartItem> {
+        var extra = usedFree(free) - earned
+        if (extra <= 0) return free
+        val list = free.toMutableList()
+        while (extra > 0 && list.isNotEmpty()) {
+            val last = list.last()
+            val cut = minOf(extra, last.qty)
+            extra -= cut
+            if (last.qty - cut == 0) list.removeAt(list.lastIndex)
+            else list[list.lastIndex] = last.copy(qty = last.qty - cut)
+        }
+        return list
+    }
 }
 
 /**
@@ -47,9 +88,12 @@ class CartManager(context: Context) {
 
     val count: Int get() = itemList.sumOf { it.qty }
     val subtotal: Int get() = itemList.sumOf { it.price * it.qty }
-    val promoQty: Int get() = itemList.filter { it.categoryId == Promo.CATEGORY_ID }.sumOf { it.qty }
-    val earnedFree: Int get() = promoQty / Promo.EVERY
-    val usedFree: Int get() = freeList.sumOf { it.qty }
+    val promoQty: Int get() = Promo.promoQty(itemList)
+    val earnedFree: Int get() = Promo.earnedFree(itemList)
+    val usedFree: Int get() = Promo.usedFree(freeList)
+    val remainingFree: Int get() = Promo.remainingFree(itemList, freeList)
+
+    fun canCheckout(hasFreeChoices: Boolean): Boolean = Promo.canCheckout(itemList, freeList, hasFreeChoices)
 
     /** Menambah menu; kalau varian yang sama sudah ada, jumlahnya digabung (maks 99). */
     fun add(item: CartItem) {
@@ -101,17 +145,8 @@ class CartManager(context: Context) {
 
     /** Kalau Soft Cookies dikurangi, gratisan yang melebihi jatah ikut dihapus. */
     private fun trimFree() {
-        var extra = usedFree - earnedFree
-        if (extra <= 0) return
-        val list = freeList.toMutableList()
-        while (extra > 0 && list.isNotEmpty()) {
-            val last = list.last()
-            val cut = minOf(extra, last.qty)
-            extra -= cut
-            if (last.qty - cut == 0) list.removeAt(list.lastIndex)
-            else list[list.lastIndex] = last.copy(qty = last.qty - cut)
-        }
-        saveFree(list)
+        val trimmed = Promo.trimFree(freeList, earnedFree)
+        if (trimmed != freeList) saveFree(trimmed)
     }
 
     private fun load(key: String): List<CartItem> =

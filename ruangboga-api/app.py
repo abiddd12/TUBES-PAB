@@ -60,4 +60,5 @@ app = create_app()
 
 if __name__ == "__main__":
     # host 0.0.0.0 supaya bisa diakses dari HP asli di jaringan WiFi yang sama
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # Debug hanya aktif kalau FLASK_DEBUG=1 di .env (untuk pengembangan di laptop sendiri)
+    app.run(host="0.0.0.0", port=5000, debug=app.config["DEBUG"])

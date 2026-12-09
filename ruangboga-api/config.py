@@ -15,6 +15,10 @@ class Config:
     DB_PASSWORD = os.getenv("DB_PASSWORD", "")
     DB_NAME = os.getenv("DB_NAME", "ruangboga_api")
 
+    # Mode debug Flask. Default mati: debugger interaktif Werkzeug bisa menjalankan
+    # kode Python dari browser, dan server ini dibuka ke seluruh WiFi (host 0.0.0.0).
+    DEBUG = os.getenv("FLASK_DEBUG", "0").strip().lower() in ("1", "true", "yes")
+
     # Lama token login berlaku (hari)
     TOKEN_DAYS = int(os.getenv("TOKEN_DAYS", "30"))
 

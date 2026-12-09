@@ -60,6 +60,8 @@ dependencies {
     implementation(libs.coil)
     // Tarik untuk muat ulang
     implementation(libs.androidx.swiperefreshlayout)
+    // Pengecekan status pesanan di latar belakang (notifikasi)
+    implementation(libs.androidx.work.runtime.ktx)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)

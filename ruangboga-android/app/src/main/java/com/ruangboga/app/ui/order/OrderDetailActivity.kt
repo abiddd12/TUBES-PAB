@@ -369,6 +369,10 @@ class OrderDetailActivity : AppCompatActivity() {
         private const val EXTRA_ID = "order_id"
         private const val EXTRA_NEW = "just_created"
 
+        /** Intent ke detail pesanan; dipakai juga oleh notifikasi. */
+        fun intent(context: Context, orderId: Int): Intent =
+            Intent(context, OrderDetailActivity::class.java).putExtra(EXTRA_ID, orderId)
+
         fun start(context: Context, orderId: Int, justCreated: Boolean = false) {
             context.startActivity(
                 Intent(context, OrderDetailActivity::class.java)

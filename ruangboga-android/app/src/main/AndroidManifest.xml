@@ -3,6 +3,8 @@
 
     <!-- Wajib untuk memanggil REST API -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Notifikasi perubahan status pesanan (Android 13+ wajib minta izin) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".RuangBogaApp"

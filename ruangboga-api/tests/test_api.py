@@ -121,6 +121,47 @@ check("admin hapus pesanan", requests.delete(f"{BASE}/api/orders/{r['data']['id'
 check("ringkasan admin", requests.get(f"{BASE}/api/admin/summary", headers=auth(admin)), 200)
 check("endpoint salah", requests.get(f"{BASE}/api/tidak-ada"), 404)
 
+# ---- Rating & ulasan (pesanan pertama: Classic Cookies, menu variant 30, gratis Oh So-Chocolatey)
+oid = order["id"]
+reviewed_pid = order["items"][0]["product_id"]
+second_pid = next(i["product_id"] for i in order["items"] if i["product_id"] != reviewed_pid)
+outside_pid = next(p["id"] for p in requests.get(f"{BASE}/api/products").json()["data"]
+                   if p["id"] not in {i["product_id"] for i in order["items"]})
+check("ulasan sebelum selesai", requests.post(f"{BASE}/api/orders/{oid}/reviews", headers=auth(cust),
+                                              json={"product_id": reviewed_pid, "rating": 5}), 409)
+check("admin selesaikan pesanan", requests.put(f"{BASE}/api/orders/{oid}/status", headers=auth(admin),
+                                               json={"status": "selesai"}), 200)
+check("ulasan tanpa token", requests.post(f"{BASE}/api/orders/{oid}/reviews",
+                                          json={"product_id": reviewed_pid, "rating": 5}), 401)
+check("ulasan pesanan orang lain", requests.post(f"{BASE}/api/orders/{oid}/reviews", headers=auth(admin),
+                                                 json={"product_id": reviewed_pid, "rating": 5}), 404)
+check("ulasan rating 6", requests.post(f"{BASE}/api/orders/{oid}/reviews", headers=auth(cust),
+                                       json={"product_id": reviewed_pid, "rating": 6}), 422)
+check("ulasan menu di luar pesanan", requests.post(f"{BASE}/api/orders/{oid}/reviews", headers=auth(cust),
+                                                   json={"product_id": outside_pid, "rating": 4}), 422)
+r = check("beri ulasan", requests.post(f"{BASE}/api/orders/{oid}/reviews", headers=auth(cust), json={
+    "product_id": reviewed_pid, "rating": 5, "comment": "Lembut, cokelatnya lumer"}), 201)
+review_id = r["data"]["id"]
+check("ulasan dobel", requests.post(f"{BASE}/api/orders/{oid}/reviews", headers=auth(cust),
+                                    json={"product_id": reviewed_pid, "rating": 4}), 409)
+check("daftar ulasan menu", requests.get(f"{BASE}/api/products/{reviewed_pid}/reviews"), 200,
+      requests.get(f"{BASE}/api/products/{reviewed_pid}/reviews").json()["data"]["rating_count"] == 1)
+check("ulasan menu tidak ada", requests.get(f"{BASE}/api/products/9999/reviews"), 404)
+check("rating di detail menu", requests.get(f"{BASE}/api/products/{reviewed_pid}"), 200,
+      requests.get(f"{BASE}/api/products/{reviewed_pid}").json()["data"]["rating_avg"] == 5.0)
+detail = requests.get(f"{BASE}/api/orders/{oid}", headers=auth(cust)).json()["data"]
+check("tanda sudah diulas", requests.get(f"{BASE}/api/orders/{oid}", headers=auth(cust)), 200,
+      detail["can_review"] and any(i["reviewed"] for i in detail["items"]))
+r = requests.post(f"{BASE}/api/auth/register", json={"name": "Pelanggan Lain", "email": "lain" + email,
+                                                     "phone": "081298765432", "password": "rahasia123"})
+other = r.json()["data"]["token"]
+check("hapus ulasan orang lain", requests.delete(f"{BASE}/api/reviews/{review_id}", headers=auth(other)), 403)
+r = check("ulasan menu kedua", requests.post(f"{BASE}/api/orders/{oid}/reviews", headers=auth(cust),
+                                             json={"product_id": second_pid, "rating": 3}), 201)
+check("pemilik hapus ulasan", requests.delete(f"{BASE}/api/reviews/{r['data']['id']}", headers=auth(cust)), 200)
+check("admin hapus ulasan", requests.delete(f"{BASE}/api/reviews/{review_id}", headers=auth(admin)), 200)
+check("hapus ulasan tidak ada", requests.delete(f"{BASE}/api/reviews/{review_id}", headers=auth(admin)), 404)
+
 # ---- Logout
 check("logout", requests.post(f"{BASE}/api/auth/logout", headers=auth(cust)), 200)
 check("token setelah logout", requests.get(f"{BASE}/api/auth/me", headers=auth(cust)), 401)

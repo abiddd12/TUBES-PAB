@@ -18,6 +18,8 @@ Project ini terpisah dari website ruangboga.vercel.app dan memakai database send
    copy .env.example .env
    ```
    Kalau MySQL XAMPP memakai password, isi `DB_PASSWORD` di file `.env`.
+   Mode debug Flask default mati (`FLASK_DEBUG=0`). Nyalakan hanya saat mengembangkan di laptop sendiri,
+   karena server dibuka ke seluruh WiFi dan debugger Werkzeug bisa menjalankan kode dari browser.
 4. **Jalankan API**:
    ```
    .venv\Scripts\activate
@@ -62,7 +64,7 @@ Endpoint bertanda Token/Admin wajib mengirim header `Authorization: Bearer <toke
 | 409 | Konflik, misalnya kategori masih berisi menu |
 | 422 | Data yang dikirim tidak valid |
 
-## Daftar endpoint (22)
+## Daftar endpoint (25)
 
 | No | Method | Endpoint | Akses | Keterangan |
 |---|---|---|---|---|
@@ -88,6 +90,9 @@ Endpoint bertanda Token/Admin wajib mengirim header `Authorization: Bearer <toke
 | 20 | DELETE | `/api/orders/{id}` | Admin | Hapus pesanan |
 | 21 | POST | `/api/orders/{id}/proof` | Token | Unggah bukti bayar (form-data `image`) |
 | 22 | GET | `/api/admin/summary` | Admin | Ringkasan pesanan dan pendapatan |
+| 23 | GET | `/api/products/{id}/reviews` | Umum | Rata-rata rating dan daftar ulasan menu |
+| 24 | POST | `/api/orders/{id}/reviews` | Token | Beri rating 1–5 + ulasan (pesanan sendiri, status selesai) |
+| 25 | DELETE | `/api/reviews/{id}` | Token | Hapus ulasan (penulisnya atau admin) |
 
 Status pesanan: `baru` → `dibayar` → `diproses` → `selesai`, atau `dibatalkan`.
 
@@ -106,7 +111,7 @@ pip install requests
 python tests/test_api.py
 ```
 
-Skrip ini mencoba semua endpoint (44 skenario, termasuk kasus gagal seperti token salah dan data tidak valid).
+Skrip ini mencoba semua endpoint (61 skenario, termasuk kasus gagal seperti token salah dan data tidak valid).
 Catatan: skrip menambah data uji ke database; import ulang `ruangboga_api.sql` untuk mengosongkannya.
 
 ## Struktur folder
@@ -122,6 +127,7 @@ ruangboga-api/
 │   ├── categories.py      # CRUD kategori
 │   ├── products.py        # CRUD menu + pencarian
 │   ├── orders.py          # pesanan, status, bukti bayar
+│   ├── reviews.py         # rating dan ulasan menu
 │   └── admin.py           # ringkasan dashboard
 ├── database/ruangboga_api.sql
 ├── docs/RuangBoga_API.postman_collection.json
@@ -129,7 +135,10 @@ ruangboga-api/
 └── uploads/               # foto menu, bukti bayar, QRIS
 ```
 
-## Database (8 tabel)
+## Database (9 tabel)
 
 `users` → `api_tokens`, `orders` → `order_items`, `payment_proofs`;
-`categories` → `products` → `product_variants`.
+`categories` → `products` → `product_variants`;
+`reviews` (relasi ke `users`, `products`, `orders`).
+
+Sudah punya database lama? Cukup jalankan `database/migrasi_reviews.sql` untuk menambah tabel `reviews` tanpa import ulang.

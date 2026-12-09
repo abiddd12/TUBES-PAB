@@ -181,6 +181,36 @@
                         android:lineSpacingExtra="4dp"
                         android:textColor="@color/ink_soft" />
 
+                    <!-- Rating dan ulasan: hanya muncul untuk pemesan setelah pesanan selesai -->
+                    <LinearLayout
+                        android:id="@+id/review_section"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
+                            android:text="Beri ulasan"
+                            android:textColor="@color/ink"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/review_hint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="@color/ink_soft" />
+
+                        <LinearLayout
+                            android:id="@+id/review_container"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+
                     <!-- QRIS dan bukti bayar -->
                     <LinearLayout
                         android:id="@+id/payment_section"

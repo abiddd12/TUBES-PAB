@@ -1,17 +1,23 @@
 package com.ruangboga.app.ui.main
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.ruangboga.app.R
 import com.ruangboga.app.RuangBogaApp
-import com.ruangboga.app.ui.cart.CartFragment
-import com.ruangboga.app.ui.order.OrdersFragment
 import com.ruangboga.app.databinding.ActivityMainBinding
+import com.ruangboga.app.notification.OrderWatchScheduler
+import com.ruangboga.app.ui.cart.CartFragment
 import com.ruangboga.app.ui.menu.MenuFragment
+import com.ruangboga.app.ui.order.OrdersFragment
 import com.ruangboga.app.ui.profile.ProfileFragment
 import com.ruangboga.app.util.applySystemBarsPadding
 
@@ -38,6 +44,7 @@ class MainActivity : AppCompatActivity() {
             true
         }
         if (savedInstanceState == null) binding.bottomNav.selectedItemId = R.id.nav_menu
+        startOrderWatch()
 
         // Angka kecil di ikon Keranjang = jumlah menu di keranjang
         RuangBogaApp.instance.cart.items.observe(this) { items ->
@@ -45,6 +52,25 @@ class MainActivity : AppCompatActivity() {
             if (count > 0) binding.bottomNav.getOrCreateBadge(R.id.nav_cart).number = count
             else binding.bottomNav.removeBadge(R.id.nav_cart)
         }
+    }
+
+    // Android 13+: izin menampilkan notifikasi diminta sekali; kalau ditolak aplikasi tetap jalan normal
+    private val askNotification =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private fun startOrderWatch() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            askNotification.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        OrderWatchScheduler.start(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        OrderWatchScheduler.checkNow(this) // cek perubahan pesanan setiap aplikasi dibuka
     }
 
     /** Dipanggil saat MainActivity dibuka lagi dari layar lain (misalnya "Selesaikan pemesanan"). */

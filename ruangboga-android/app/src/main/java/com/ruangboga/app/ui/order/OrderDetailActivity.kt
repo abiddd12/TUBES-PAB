@@ -14,6 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LiveData
@@ -26,7 +27,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.ruangboga.app.R
 import com.ruangboga.app.RuangBogaApp
 import com.ruangboga.app.data.model.Order
+import com.ruangboga.app.data.model.OrderItem
 import com.ruangboga.app.databinding.ActivityOrderDetailBinding
+import com.ruangboga.app.databinding.DialogReviewBinding
 import com.ruangboga.app.util.Contacts
 import com.ruangboga.app.util.OrderStatus
 import com.ruangboga.app.util.Resource
@@ -41,6 +44,7 @@ import kotlinx.coroutines.withContext
 
 class OrderDetailViewModel : ViewModel() {
     private val repository = RuangBogaApp.instance.orderRepository
+    private val reviewRepository = RuangBogaApp.instance.reviewRepository
 
     private val _order = MutableLiveData<Resource<Order>>()
     val order: LiveData<Resource<Order>> = _order
@@ -98,6 +102,15 @@ class OrderDetailViewModel : ViewModel() {
     }
 
     fun cancel() = runAction({ repository.cancel(orderId) }, "Pesanan dibatalkan")
+
+    /** Mengirim rating + ulasan, lalu memuat ulang pesanan supaya tanda "sudah diulas" ikut berubah. */
+    fun submitReview(productId: Int, rating: Int, comment: String?) = runAction({
+        when (val result = reviewRepository.create(orderId, productId, rating, comment)) {
+            is Resource.Success -> repository.detail(orderId)
+            is Resource.Error -> result
+            Resource.Loading -> Resource.Loading
+        }
+    }, "Terima kasih, ulasan tersimpan")
 
     fun updateStatus(status: String) =
         runAction({ repository.updateStatus(orderId, status) }, "Status menjadi ${OrderStatus.label(status)}")
@@ -276,10 +289,56 @@ class OrderDetailActivity : AppCompatActivity() {
                 })
             }
         }
+        renderReviewSection(o)
         binding.cancelButton.visibility = if (!isAdmin && o.status == "baru") View.VISIBLE else View.GONE
         // "Selesaikan pemesanan": QRIS setelah bukti diunggah, atau langsung untuk bayar tunai
         val paid = o.paymentMethod != "qris" || o.paymentProofs.orEmpty().isNotEmpty()
         binding.finishButton.visibility = if (!isAdmin && o.status != "dibatalkan" && paid) View.VISIBLE else View.GONE
+    }
+
+    /**
+     * Satu tombol per menu di pesanan (menu yang sama, berbayar atau gratis, digabung).
+     * Menu yang sudah diulas ditandai, dan menu yang sudah dihapus admin (product_id null) dilewati.
+     */
+    private fun renderReviewSection(o: Order) {
+        val products = o.items.orEmpty().filter { it.productId != null }.distinctBy { it.productId }
+        val show = o.canReview && !isAdmin && products.isNotEmpty()
+        binding.reviewSection.visibility = if (show) View.VISIBLE else View.GONE
+        binding.reviewContainer.removeAllViews()
+        if (!show) return
+        val pending = products.count { !it.reviewed }
+        binding.reviewHint.text = if (pending > 0) "Bagaimana rasanya? Ulasanmu membantu pelanggan lain."
+        else "Semua menu sudah kamu ulas. Terima kasih!"
+        products.forEach { item ->
+            binding.reviewContainer.addView(MaterialButton(this).apply {
+                text = if (item.reviewed) "✓ ${item.productName} sudah diulas" else "★ Ulas ${item.productName}"
+                isEnabled = !item.reviewed
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = 8 }
+                setOnClickListener { showReviewDialog(item) }
+            })
+        }
+    }
+
+    private fun showReviewDialog(item: OrderItem) {
+        val productId = item.productId ?: return
+        val form = DialogReviewBinding.inflate(layoutInflater)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Ulas ${item.productName}")
+            .setView(form.root)
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Kirim", null) // diatur di bawah supaya dialog tidak tertutup saat isian salah
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val rating = form.ratingBar.rating.toInt()
+                form.ratingError.visibility = if (rating in 1..5) View.GONE else View.VISIBLE
+                if (rating !in 1..5) return@setOnClickListener
+                viewModel.submitReview(productId, rating, form.commentInput.text?.toString()?.trim())
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
     }
 
     /** Menutup alur pemesanan dan kembali ke halaman Menu. */
@@ -309,6 +368,10 @@ class OrderDetailActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_ID = "order_id"
         private const val EXTRA_NEW = "just_created"
+
+        /** Intent ke detail pesanan; dipakai juga oleh notifikasi. */
+        fun intent(context: Context, orderId: Int): Intent =
+            Intent(context, OrderDetailActivity::class.java).putExtra(EXTRA_ID, orderId)
 
         fun start(context: Context, orderId: Int, justCreated: Boolean = false) {
             context.startActivity(

@@ -9,6 +9,8 @@ import com.ruangboga.app.data.repository.AdminRepository
 import com.ruangboga.app.data.repository.AuthRepository
 import com.ruangboga.app.data.repository.MenuRepository
 import com.ruangboga.app.data.repository.OrderRepository
+import com.ruangboga.app.data.repository.ReviewRepository
+import com.ruangboga.app.notification.OrderNotifier
 
 /**
  * Application: dibuat sekali saat aplikasi dibuka.
@@ -26,6 +28,7 @@ class RuangBogaApp : Application() {
     val menuRepository by lazy { MenuRepository(api) }
     val adminRepository by lazy { AdminRepository(api) }
     val orderRepository by lazy { OrderRepository(api) }
+    val reviewRepository by lazy { ReviewRepository(api) }
     val cart by lazy { CartManager(this) }
 
     override fun onCreate() {
@@ -33,6 +36,7 @@ class RuangBogaApp : Application() {
         instance = this
         session = SessionManager(this)
         api = ApiClient.create(session)
+        OrderNotifier.createChannel(this)
     }
 
     companion object {

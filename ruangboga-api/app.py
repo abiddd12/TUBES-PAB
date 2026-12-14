@@ -10,7 +10,7 @@ from werkzeug.exceptions import HTTPException
 
 from config import Config
 from db import close_db
-from routes import admin, auth, categories, orders, products
+from routes import admin, auth, categories, orders, products, reviews
 from utils import ApiError, fail, ok
 
 
@@ -24,7 +24,7 @@ def create_app():
     for folder in ("products", "proofs"):
         os.makedirs(os.path.join(app.config["UPLOAD_DIR"], folder), exist_ok=True)
 
-    for module in (auth, categories, products, orders, admin):
+    for module in (auth, categories, products, orders, admin, reviews):
         app.register_blueprint(module.bp)
 
     @app.get("/")
@@ -60,4 +60,5 @@ app = create_app()
 
 if __name__ == "__main__":
     # host 0.0.0.0 supaya bisa diakses dari HP asli di jaringan WiFi yang sama
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # Debug hanya aktif kalau FLASK_DEBUG=1 di .env (untuk pengembangan di laptop sendiri)
+    app.run(host="0.0.0.0", port=5000, debug=app.config["DEBUG"])

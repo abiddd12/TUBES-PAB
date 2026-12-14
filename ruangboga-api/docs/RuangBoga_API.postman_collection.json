@@ -906,6 +906,183 @@
               ]
             }
           }
+        },
+        {
+          "name": "Laporan penjualan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Khusus admin. Total pesanan & pendapatan, per hari, menu terlaris, per metode bayar. Hanya status dibayar/diproses/selesai. Tanpa parameter: awal bulan ini s.d. hari ini.",
+            "url": {
+              "raw": "{{base_url}}/api/admin/report?from=2026-12-01&to=2026-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "report"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ekspor laporan (CSV)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Khusus admin. Isi file CSV (pemisah ;) di field data.csv beserta nama file.",
+            "url": {
+              "raw": "{{base_url}}/api/admin/report/export?from=2026-12-01&to=2026-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "report",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Rating & Ulasan",
+      "item": [
+        {
+          "name": "Ulasan sebuah menu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Umum. Rata-rata rating, jumlah ulasan, dan daftar ulasan menu (terbaru dulu).",
+            "url": {
+              "raw": "{{base_url}}/api/products/1/reviews",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1",
+                "reviews"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Beri ulasan (pemesan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Token pelanggan. Pesanan harus milik sendiri dan berstatus selesai; product_id harus ada di pesanan; rating 1-5; satu menu satu ulasan per pesanan (409 kalau dobel).",
+            "url": {
+              "raw": "{{base_url}}/api/orders/{{order_id}}/reviews",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{order_id}}",
+                "reviews"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 1,\n  \"rating\": 5,\n  \"comment\": \"Lembut, cokelatnya lumer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus ulasan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Penulis ulasan atau admin (moderasi). Pengguna lain mendapat 403.",
+            "url": {
+              "raw": "{{base_url}}/api/reviews/{{review_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "{{review_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
         }
       ]
     }
@@ -925,6 +1102,10 @@
     },
     {
       "key": "order_id",
+      "value": "1"
+    },
+    {
+      "key": "review_id",
       "value": "1"
     }
   ]

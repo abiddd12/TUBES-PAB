@@ -79,7 +79,14 @@ def order_detail(order_id):
     o = find_order(order_id)
     items = query("SELECT * FROM order_items WHERE order_id = %s ORDER BY is_free, id", (order_id,))
     proofs = query("SELECT * FROM payment_proofs WHERE order_id = %s ORDER BY id", (order_id,))
-    return order_json(o, items, proofs)
+    data = order_json(o, items, proofs)
+    # Menandai menu yang sudah diulas, supaya aplikasi tahu tombol "Beri ulasan" mana yang tampil
+    reviewed = {r["product_id"] for r in query(
+        "SELECT product_id FROM reviews WHERE order_id = %s", (order_id,))}
+    for item in data["items"]:
+        item["reviewed"] = item["product_id"] in reviewed
+    data["can_review"] = o["status"] == "selesai" and o["user_id"] == g.user["id"]
+    return data
 
 
 def load_variants(lines, field, errors):

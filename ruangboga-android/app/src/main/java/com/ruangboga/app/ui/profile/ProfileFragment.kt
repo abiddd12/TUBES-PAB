@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.ruangboga.app.RuangBogaApp
 import com.ruangboga.app.databinding.FragmentProfileBinding
+import com.ruangboga.app.notification.OrderWatchScheduler
 import com.ruangboga.app.ui.auth.LoginActivity
 import kotlinx.coroutines.launch
 
@@ -29,6 +30,7 @@ class ProfileViewModel : ViewModel() {
         viewModelScope.launch {
             repository.logout()
             RuangBogaApp.instance.cart.clear() // keranjang tidak terbawa ke akun lain
+            OrderWatchScheduler.stop(RuangBogaApp.instance) // notifikasi berhenti untuk akun ini
             _loggedOut.value = true
         }
     }

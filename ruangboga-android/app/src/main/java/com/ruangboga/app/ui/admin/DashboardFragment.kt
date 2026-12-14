@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import com.ruangboga.app.RuangBogaApp
 import com.ruangboga.app.data.model.Summary
 import com.ruangboga.app.databinding.FragmentDashboardBinding
+import com.ruangboga.app.ui.report.ReportActivity
 import com.ruangboga.app.util.Resource
 import com.ruangboga.app.util.toRupiah
 import kotlinx.coroutines.launch
@@ -47,6 +48,7 @@ class DashboardFragment : Fragment() {
         val name = RuangBogaApp.instance.session.user?.name.orEmpty()
         binding.greeting.text = "Halo, $name"
         binding.swipeRefresh.setOnRefreshListener { viewModel.load() }
+        binding.reportButton.setOnClickListener { ReportActivity.start(requireContext()) }
         binding.state.retryButton.setOnClickListener { viewModel.load() }
         viewModel.summary.observe(viewLifecycleOwner) { render(it) }
     }

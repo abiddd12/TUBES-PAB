@@ -73,8 +73,11 @@ class CartFragment : Fragment() {
             ).selectedItemId = R.id.nav_menu
         }
         binding.checkoutButton.setOnClickListener {
-            if (cart.usedFree < cart.earnedFree) {
-                requireContext().toast("Kamu masih punya ${cart.earnedFree - cart.usedFree} gratis. Pilih dulu di bawah.")
+            val hasChoices = viewModel.freeChoices.value.orEmpty().isNotEmpty()
+            if (!cart.canCheckout(hasChoices)) {
+                // BUG-01: dulu hanya muncul peringatan lalu tetap lanjut ke checkout.
+                requireContext().toast("Kamu masih punya ${cart.remainingFree} gratis. Pilih dulu di bawah.")
+                return@setOnClickListener
             }
             CheckoutActivity.start(requireContext())
         }

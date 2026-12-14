@@ -30,11 +30,15 @@ def product_json(p, variants):
         "price_min": min(prices),
         "price_max": max(prices),
         "variants": [{"id": v["id"], "label": v["label"], "price": v["price"]} for v in variants],
+        "rating_avg": float(p["rating_avg"]) if p["rating_avg"] is not None else None,
+        "rating_count": p["rating_count"],
     }
 
 
-SELECT = ("SELECT p.*, c.name AS category_name FROM products p "
-          "JOIN categories c ON c.id = p.category_id ")
+SELECT = ("SELECT p.*, c.name AS category_name, "
+          "(SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = p.id) AS rating_avg, "
+          "(SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id) AS rating_count "
+          "FROM products p JOIN categories c ON c.id = p.category_id ")
 
 
 def variants_of(product_ids):

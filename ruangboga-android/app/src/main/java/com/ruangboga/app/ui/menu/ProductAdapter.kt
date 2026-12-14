@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.ruangboga.app.data.model.Product
 import com.ruangboga.app.databinding.ItemProductBinding
+import com.ruangboga.app.util.formatRating
 import com.ruangboga.app.util.priceRange
 
 /** Menampilkan daftar menu dalam bentuk kartu (2 kolom). */
@@ -26,7 +27,12 @@ class ProductAdapter(
         val product = getItem(position)
         with(holder.binding) {
             name.text = product.name
-            category.text = product.categoryName
+            // Kalau sudah ada ulasan, rating ditampilkan di samping kategori: "Soft Cookies · ★ 4,8"
+            category.text = if (product.ratingAvg != null && product.ratingCount > 0) {
+                "${product.categoryName} · ★ ${formatRating(product.ratingAvg)}"
+            } else {
+                product.categoryName
+            }
             price.text = priceRange(product.priceMin, product.priceMax)
             image.load(product.imageUrl) {
                 crossfade(true)

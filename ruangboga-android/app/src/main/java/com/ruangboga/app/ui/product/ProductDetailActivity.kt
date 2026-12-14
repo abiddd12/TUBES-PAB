@@ -4,21 +4,31 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import coil.load
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.ruangboga.app.R
 import com.ruangboga.app.RuangBogaApp
 import com.ruangboga.app.data.local.CartItem
 import com.ruangboga.app.data.model.Product
+import com.ruangboga.app.data.model.Review
+import com.ruangboga.app.data.model.ReviewList
 import com.ruangboga.app.databinding.ActivityProductDetailBinding
 import com.ruangboga.app.util.Resource
 import com.ruangboga.app.util.applySystemBarsPadding
+import com.ruangboga.app.util.formatDate
+import com.ruangboga.app.util.ratingStars
+import com.ruangboga.app.util.ratingSummary
 import com.ruangboga.app.util.toRupiah
 import com.ruangboga.app.util.bounce
 import com.ruangboga.app.util.toast
@@ -26,6 +36,7 @@ import kotlinx.coroutines.launch
 
 class ProductDetailViewModel : ViewModel() {
     private val repository = RuangBogaApp.instance.menuRepository
+    private val reviewRepository = RuangBogaApp.instance.reviewRepository
     private val cart = RuangBogaApp.instance.cart
 
     private val _product = MutableLiveData<Resource<Product>>()
@@ -34,9 +45,18 @@ class ProductDetailViewModel : ViewModel() {
     private val _qty = MutableLiveData(1)
     val qty: LiveData<Int> = _qty
 
+    private val _reviews = MutableLiveData<Resource<ReviewList>>()
+    val reviews: LiveData<Resource<ReviewList>> = _reviews
+
+    private val _message = MutableLiveData<String?>()
+    val message: LiveData<String?> = _message
+
     var selectedVariantId: Int? = null
+    private var productId = 0
 
     fun load(id: Int) {
+        productId = id
+        loadReviews()
         _product.value = Resource.Loading
         viewModelScope.launch {
             val result = repository.product(id)
@@ -45,6 +65,29 @@ class ProductDetailViewModel : ViewModel() {
             }
             _product.value = result
         }
+    }
+
+    fun loadReviews() {
+        _reviews.value = Resource.Loading
+        viewModelScope.launch { _reviews.value = reviewRepository.list(productId) }
+    }
+
+    /** Pelanggan menghapus ulasannya sendiri, lalu daftar ulasan dimuat ulang. */
+    fun deleteReview(review: Review) {
+        viewModelScope.launch {
+            when (val result = reviewRepository.delete(review.id)) {
+                is Resource.Success -> {
+                    _message.value = "Ulasan dihapus"
+                    loadReviews()
+                }
+                is Resource.Error -> _message.value = result.message
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun messageShown() {
+        _message.value = null
     }
 
     fun changeQty(delta: Int) {
@@ -89,6 +132,13 @@ class ProductDetailActivity : AppCompatActivity() {
         }
 
         viewModel.product.observe(this) { render(it) }
+        viewModel.reviews.observe(this) { renderReviews(it) }
+        viewModel.message.observe(this) { msg ->
+            if (msg != null) {
+                toast(msg)
+                viewModel.messageShown()
+            }
+        }
         viewModel.qty.observe(this) {
             binding.stepper.qty.text = it.toString()
             updateButton()
@@ -130,6 +180,61 @@ class ProductDetailActivity : AppCompatActivity() {
             })
         }
         updateButton()
+    }
+
+    /** Ringkasan rating dan daftar ulasan; ulasan milik sendiri bisa dihapus. */
+    private fun renderReviews(state: Resource<ReviewList>) {
+        binding.reviewProgress.visibility = if (state is Resource.Loading) View.VISIBLE else View.GONE
+        binding.reviewsContainer.removeAllViews()
+        when (state) {
+            is Resource.Error -> binding.reviewSummary.text = "Ulasan gagal dimuat"
+            is Resource.Success -> {
+                val data = state.data
+                binding.reviewSummary.text = ratingSummary(data.ratingAvg, data.ratingCount)
+                val myId = RuangBogaApp.instance.session.user?.id
+                data.reviews.forEach { binding.reviewsContainer.addView(reviewRow(it, it.userId == myId)) }
+            }
+            Resource.Loading -> binding.reviewSummary.text = ""
+        }
+    }
+
+    private fun reviewRow(review: Review, mine: Boolean) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(0, 24, 0, 24)
+        addView(TextView(context).apply {
+            text = "${review.userName}  ${ratingStars(review.rating)}"
+            setTextColor(ContextCompat.getColor(context, R.color.ink))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        addView(TextView(context).apply {
+            text = formatDate(review.createdAt)
+            setTextColor(ContextCompat.getColor(context, R.color.ink_soft))
+            textSize = 12f
+        })
+        if (!review.comment.isNullOrBlank()) {
+            addView(TextView(context).apply {
+                text = review.comment
+                setTextColor(ContextCompat.getColor(context, R.color.ink_soft))
+                setPadding(0, 8, 0, 0)
+            })
+        }
+        if (mine) {
+            addView(TextView(context).apply {
+                text = "Hapus ulasan saya"
+                setTextColor(ContextCompat.getColor(context, R.color.coral_deep))
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                minHeight = (48 * resources.displayMetrics.density).toInt() // target sentuh minimal 48 dp
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setOnClickListener {
+                    MaterialAlertDialogBuilder(this@ProductDetailActivity)
+                        .setTitle("Hapus ulasan?")
+                        .setMessage("Ulasanmu untuk menu ini akan dihapus.")
+                        .setNegativeButton("Batal", null)
+                        .setPositiveButton("Hapus") { _, _ -> viewModel.deleteReview(review) }
+                        .show()
+                }
+            })
+        }
     }
 
     private fun updateButton() {

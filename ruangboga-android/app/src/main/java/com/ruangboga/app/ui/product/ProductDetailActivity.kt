@@ -108,6 +108,7 @@ class ProductDetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityProductDetailBinding
     private val viewModel: ProductDetailViewModel by viewModels()
+    private val isAdmin get() = RuangBogaApp.instance.session.user?.isAdmin == true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -153,7 +154,8 @@ class ProductDetailActivity : AppCompatActivity() {
         s.retryButton.visibility = if (state is Resource.Error) View.VISIBLE else View.GONE
         s.stateMessage.text = (state as? Resource.Error)?.message.orEmpty()
         binding.content.visibility = if (state is Resource.Success) View.VISIBLE else View.GONE
-        binding.bottomBar.visibility = binding.content.visibility
+        // Admin hanya melihat dan memoderasi ulasan, jadi tidak ada tombol tambah ke keranjang
+        binding.bottomBar.visibility = if (isAdmin) View.GONE else binding.content.visibility
         if (state !is Resource.Success) return
 
         val p = state.data
@@ -182,7 +184,7 @@ class ProductDetailActivity : AppCompatActivity() {
         updateButton()
     }
 
-    /** Ringkasan rating dan daftar ulasan; ulasan milik sendiri bisa dihapus. */
+    /** Ringkasan rating dan daftar ulasan; ulasan milik sendiri bisa dihapus, admin bisa menghapus semuanya. */
     private fun renderReviews(state: Resource<ReviewList>) {
         binding.reviewProgress.visibility = if (state is Resource.Loading) View.VISIBLE else View.GONE
         binding.reviewsContainer.removeAllViews()
@@ -192,13 +194,13 @@ class ProductDetailActivity : AppCompatActivity() {
                 val data = state.data
                 binding.reviewSummary.text = ratingSummary(data.ratingAvg, data.ratingCount)
                 val myId = RuangBogaApp.instance.session.user?.id
-                data.reviews.forEach { binding.reviewsContainer.addView(reviewRow(it, it.userId == myId)) }
+                data.reviews.forEach { binding.reviewsContainer.addView(reviewRow(it, it.userId == myId || isAdmin)) }
             }
             Resource.Loading -> binding.reviewSummary.text = ""
         }
     }
 
-    private fun reviewRow(review: Review, mine: Boolean) = LinearLayout(this).apply {
+    private fun reviewRow(review: Review, canDelete: Boolean) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(0, 24, 0, 24)
         addView(TextView(context).apply {
@@ -218,9 +220,9 @@ class ProductDetailActivity : AppCompatActivity() {
                 setPadding(0, 8, 0, 0)
             })
         }
-        if (mine) {
+        if (canDelete) {
             addView(TextView(context).apply {
-                text = "Hapus ulasan saya"
+                text = if (review.userId == RuangBogaApp.instance.session.user?.id) "Hapus ulasan saya" else "Hapus ulasan"
                 setTextColor(ContextCompat.getColor(context, R.color.coral_deep))
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 minHeight = (48 * resources.displayMetrics.density).toInt() // target sentuh minimal 48 dp
@@ -228,7 +230,7 @@ class ProductDetailActivity : AppCompatActivity() {
                 setOnClickListener {
                     MaterialAlertDialogBuilder(this@ProductDetailActivity)
                         .setTitle("Hapus ulasan?")
-                        .setMessage("Ulasanmu untuk menu ini akan dihapus.")
+                        .setMessage(if (isAdmin) "Ulasan dari ${review.userName} akan dihapus." else "Ulasanmu untuk menu ini akan dihapus.")
                         .setNegativeButton("Batal", null)
                         .setPositiveButton("Hapus") { _, _ -> viewModel.deleteReview(review) }
                         .show()

@@ -24,6 +24,7 @@ import com.ruangboga.app.data.repository.ProductForm
 import com.ruangboga.app.data.repository.VariantInput
 import com.ruangboga.app.databinding.ActivityProductFormBinding
 import com.ruangboga.app.databinding.ItemVariantInputBinding
+import com.ruangboga.app.ui.product.ProductDetailActivity
 import com.ruangboga.app.util.Resource
 import com.ruangboga.app.util.applySystemBarsPadding
 import com.ruangboga.app.util.compressImage
@@ -144,6 +145,8 @@ class ProductFormActivity : AppCompatActivity() {
         val editing = viewModel.productId != null
         binding.toolbar.title = if (editing) "Ubah menu" else "Tambah menu"
         binding.deleteButton.visibility = if (editing) View.VISIBLE else View.GONE
+        binding.reviewsButton.visibility = if (editing) View.VISIBLE else View.GONE
+        binding.reviewsButton.setOnClickListener { viewModel.productId?.let { ProductDetailActivity.start(this, it) } }
 
         binding.pickPhotoButton.setOnClickListener {
             pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))

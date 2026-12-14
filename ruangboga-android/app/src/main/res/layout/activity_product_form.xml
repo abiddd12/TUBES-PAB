@@ -188,6 +188,17 @@
                     android:text="Simpan menu" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/reviews_button"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="8dp"
+                    android:text="Kelola ulasan menu"
+                    android:textColor="@color/ink"
+                    android:visibility="gone"
+                    app:strokeColor="@color/ink_soft" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/delete_button"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
